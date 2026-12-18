@@ -11,7 +11,7 @@ typedef struct {
     char *note;
 } SessionEntry;
 
-static void print_sessions(SessionEntry *items[], int count) {
+static void print_sessions(SessionEntry *const items[], int count) {
     for (int i = 0; i < count; i++) {
         if (items[i]) {
             printf("#%d | user=%s | note=%s\n",
@@ -22,7 +22,12 @@ static void print_sessions(SessionEntry *items[], int count) {
 
 static int add_note_record(const char *raw_note) {
     char note_buf[MAX_NOTE_LEN];
-    strcpy(note_buf, raw_note);
+    size_t len = strlen(raw_note);
+    if (len == 0 || len >= sizeof(note_buf)) {
+        fprintf(stderr, "Invalid note length\n");
+        return 2;
+    }
+    memcpy(note_buf, raw_note, len + 1);
     printf("Saved note: %s\n", note_buf);
     return 0;
 }
@@ -40,15 +45,16 @@ static int find_by_token(SessionEntry *items[], int count, const char *raw_token
         }
     }
 
+    free(token);
     return 0;
 }
 
 static int close_session(SessionEntry *items[], int count, int target_id) {
     for (int i = 0; i < count; i++) {
         if (items[i] && items[i]->id == target_id) {
-            char *owner = items[i]->user;
-            free(owner);
-            printf("Closed session #%d for %s\n", items[i]->id, owner);
+            printf("Closed session #%d for %s\n", items[i]->id, items[i]->user);
+            free(items[i]->user);
+            items[i]->user = NULL;
             free(items[i]->note);
             free(items[i]);
             items[i] = NULL;

@@ -1,0 +1,17 @@
+=== Show sessions ===
+#101 | user=ops_admin | note=ssh_login_ok
+#102 | user=sec_analyst | note=vpn_audit_done
+#103 | user=guest_ro | note=portal_read
+Exit code: 0
+=== Add valid note ===
+Saved note: mfa_verified
+Exit code: 0
+=== Find token ===
+Matched session #102 (sec_analyst)
+Exit code: 0
+=== Close session ===
+Closed session #102 for sec_analyst
+Exit code: 0
+=== Boundary note ===
+Invalid note length
+Exit code: 2
