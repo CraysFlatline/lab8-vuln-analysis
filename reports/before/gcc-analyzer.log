@@ -1,0 +1,224 @@
+src/session_log.c: In function ‘close_session’:
+src/session_log.c:51:13: warning: pointer ‘owner’ used after ‘free’ [-Wuse-after-free]
+   51 |             printf("Closed session #%d for %s\n", items[i]->id, owner);
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/session_log.c:50:13: note: call to ‘free’ here
+   50 |             free(owner);
+      |             ^~~~~~~~~~~
+src/session_log.c: In function ‘find_by_token’:
+src/session_log.c:43:12: warning: leak of ‘token’ [CWE-401] [-Wanalyzer-malloc-leak]
+   43 |     return 0;
+      |            ^
+  ‘find_by_token’: events 1-5
+    |
+    |   31 |     char *token = malloc(strlen(raw_token) + 1);
+    |      |                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    |      |                   |
+    |      |                   (1) allocated here
+    |   32 |     if (!token) {
+    |      |        ~           
+    |      |        |
+    |      |        (2) assuming ‘token’ is non-NULL
+    |      |        (3) following ‘false’ branch (when ‘token’ is non-NULL)...
+    |......
+    |   35 |     strcpy(token, raw_token);
+    |      |     ~~~~~~~~~~~~~~~~~~~~~~~~
+    |      |     |
+    |      |     (4) ...to here
+    |......
+    |   43 |     return 0;
+    |      |            ~       
+    |      |            |
+    |      |            (5) ‘token’ leaks here; was allocated at (1)
+    |
+src/session_log.c: In function ‘close_session’:
+src/session_log.c:55:20: warning: leak of ‘<unknown>’ [CWE-401] [-Wanalyzer-malloc-leak]
+   55 |             return 0;
+      |                    ^
+  ‘main’: events 1-2
+    |
+    |   92 | int main(int argc, char *argv[]) {
+    |      |     ^~~~
+    |      |     |
+    |      |     (1) entry to ‘main’
+    |   93 |     SessionEntry *sessions[MAX_SESSIONS] = {0};
+    |   94 |     sessions[0] = make_session(101, "ops_admin", "ssh_login_ok");
+    |      |                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    |      |                   |
+    |      |                   (2) calling ‘make_session’ from ‘main’
+    |
+    +--> ‘make_session’: events 3-9
+           |
+           |   62 | static SessionEntry *make_session(int id, const char *user, const char *note) {
+           |      |                      ^~~~~~~~~~~~
+           |      |                      |
+           |      |                      (3) entry to ‘make_session’
+           |   63 |     SessionEntry *s = malloc(sizeof(SessionEntry));
+           |   64 |     if (!s) {
+           |      |        ~              
+           |      |        |
+           |      |        (4) following ‘false’ branch (when ‘s’ is non-NULL)...
+           |......
+           |   67 |     s->id = id;
+           |      |     ~~~~~~~~~~        
+           |      |           |
+           |      |           (5) ...to here
+           |   68 |     s->user = malloc(strlen(user) + 1);
+           |      |               ~~~~~~~~~~~~~~~~~~~~~~~~
+           |      |               |
+           |      |               (6) allocated here
+           |   69 |     s->note = malloc(strlen(note) + 1);
+           |   70 |     if (!s->user || !s->note) {
+           |      |        ~              
+           |      |        |
+           |      |        (7) assuming ‘<unknown>’ is non-NULL
+           |      |        (8) following ‘false’ branch...
+           |......
+           |   76 |     strcpy(s->user, user);
+           |      |     ~~~~~~~~~~~~~~~~~~~~~
+           |      |     |
+           |      |     (9) ...to here
+           |
+    <------+
+    |
+  ‘main’: events 10-11
+    |
+    |   94 |     sessions[0] = make_session(101, "ops_admin", "ssh_login_ok");
+    |      |                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    |      |                   |
+    |      |                   (10) returning to ‘main’ from ‘make_session’
+    |   95 |     sessions[1] = make_session(102, "sec_analyst", "vpn_audit_done");
+    |      |                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    |      |                   |
+    |      |                   (11) calling ‘make_session’ from ‘main’
+    |
+    +--> ‘make_session’: events 12-16
+           |
+           |   62 | static SessionEntry *make_session(int id, const char *user, const char *note) {
+           |      |                      ^~~~~~~~~~~~
+           |      |                      |
+           |      |                      (12) entry to ‘make_session’
+           |   63 |     SessionEntry *s = malloc(sizeof(SessionEntry));
+           |   64 |     if (!s) {
+           |      |        ~              
+           |      |        |
+           |      |        (13) following ‘false’ branch (when ‘s’ is non-NULL)...
+           |......
+           |   67 |     s->id = id;
+           |      |     ~~~~~~~~~~        
+           |      |           |
+           |      |           (14) ...to here
+           |......
+           |   70 |     if (!s->user || !s->note) {
+           |      |        ~              
+           |      |        |
+           |      |        (15) following ‘false’ branch...
+           |......
+           |   76 |     strcpy(s->user, user);
+           |      |     ~~~~~~~~~~~~~~~~~~~~~
+           |      |     |
+           |      |     (16) ...to here
+           |
+    <------+
+    |
+  ‘main’: events 17-18
+    |
+    |   95 |     sessions[1] = make_session(102, "sec_analyst", "vpn_audit_done");
+    |      |                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    |      |                   |
+    |      |                   (17) returning to ‘main’ from ‘make_session’
+    |   96 |     sessions[2] = make_session(103, "guest_ro", "portal_read");
+    |      |                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    |      |                   |
+    |      |                   (18) calling ‘make_session’ from ‘main’
+    |
+    +--> ‘make_session’: events 19-23
+           |
+           |   62 | static SessionEntry *make_session(int id, const char *user, const char *note) {
+           |      |                      ^~~~~~~~~~~~
+           |      |                      |
+           |      |                      (19) entry to ‘make_session’
+           |   63 |     SessionEntry *s = malloc(sizeof(SessionEntry));
+           |   64 |     if (!s) {
+           |      |        ~              
+           |      |        |
+           |      |        (20) following ‘false’ branch (when ‘s’ is non-NULL)...
+           |......
+           |   67 |     s->id = id;
+           |      |     ~~~~~~~~~~        
+           |      |           |
+           |      |           (21) ...to here
+           |......
+           |   70 |     if (!s->user || !s->note) {
+           |      |        ~              
+           |      |        |
+           |      |        (22) following ‘false’ branch...
+           |......
+           |   76 |     strcpy(s->user, user);
+           |      |     ~~~~~~~~~~~~~~~~~~~~~
+           |      |     |
+           |      |     (23) ...to here
+           |
+    <------+
+    |
+  ‘main’: events 24-31
+    |
+    |   96 |     sessions[2] = make_session(103, "guest_ro", "portal_read");
+    |      |                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    |      |                   |
+    |      |                   (24) returning to ‘main’ from ‘make_session’
+    |   97 | 
+    |   98 |     if (!sessions[0] || !sessions[1] || !sessions[2]) {
+    |      |        ~           
+    |      |        |
+    |      |        (25) following ‘false’ branch...
+    |......
+    |  104 |     int rc = 0;
+    |      |         ~~         
+    |      |         |
+    |      |         (26) ...to here
+    |  105 |     if (argc < 2 || strcmp(argv[1], "show") == 0) {
+    |      |        ~           
+    |      |        |
+    |      |        (27) following ‘false’ branch...
+    |  106 |         print_sessions(sessions, MAX_SESSIONS);
+    |  107 |     } else if (strcmp(argv[1], "note") == 0 && argc >= 3) {
+    |      |                           ~
+    |      |                           |
+    |      |                           (28) ...to here
+    |......
+    |  111 |     } else if (strcmp(argv[1], "close") == 0 && argc >= 3) {
+    |      |               ~    
+    |      |               |
+    |      |               (29) following ‘true’ branch...
+    |  112 |         rc = close_session(sessions, MAX_SESSIONS, atoi(argv[2]));
+    |      |              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    |      |              |                                              |
+    |      |              (31) calling ‘close_session’ from ‘main’       (30) ...to here
+    |
+    +--> ‘close_session’: events 32-41
+           |
+           |   46 | static int close_session(SessionEntry *items[], int count, int target_id) {
+           |      |            ^~~~~~~~~~~~~
+           |      |            |
+           |      |            (32) entry to ‘close_session’
+           |   47 |     for (int i = 0; i < count; i++) {
+           |      |                     ~~~~~~~~~  ~~~
+           |      |                       |         |
+           |      |                       |         (38) ...to here
+           |      |                       (33) following ‘true’ branch (when ‘i < count’)...
+           |      |                       (39) following ‘true’ branch (when ‘i < count’)...
+           |   48 |         if (items[i] && items[i]->id == target_id) {
+           |      |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+           |      |            |     |   |       |
+           |      |            |     |   |       (36) ...to here
+           |      |            |     |   (37) following ‘false’ branch...
+           |      |            |     (34) ...to here
+           |      |            |     (40) ...to here
+           |      |            (35) following ‘true’ branch...
+           |......
+           |   55 |             return 0;
+           |      |                    ~
+           |      |                    |
+           |      |                    (41) ‘<unknown>’ leaks here; was allocated at (6)
+           |

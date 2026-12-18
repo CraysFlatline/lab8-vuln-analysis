@@ -1,0 +1,4 @@
+Checking src/session_log.c ...
+src/session_log.c:14:42: style: Parameter 'items' can be declared as const array [constParameter]
+static void print_sessions(SessionEntry *items[], int count) {
+                                         ^

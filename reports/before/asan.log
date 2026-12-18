@@ -1,0 +1,139 @@
+=== Show sessions ===
+#101 | user=ops_admin | note=ssh_login_ok
+#102 | user=sec_analyst | note=vpn_audit_done
+#103 | user=guest_ro | note=portal_read
+Exit code: 0
+=== Add valid note ===
+Saved note: mfa_verified
+Exit code: 0
+=== Find token ===
+
+=================================================================
+==4533==ERROR: LeakSanitizer: detected memory leaks
+
+Direct leak of 10 byte(s) in 1 object(s) allocated from:
+    #0 0xeb6317e776d0 in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:69
+    #1 0xc9665f6d172c in find_by_token src/session_log.c:31
+    #2 0xc9665f6d248c in main src/session_log.c:110
+    #3 0xeb6317bf84c0 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:58
+    #4 0xeb6317bf8594 in __libc_start_main_impl ../csu/libc-start.c:360
+    #5 0xc9665f6d12ec in _start (/home/cray/lab8-vuln-analysis/build/session_log_asan+0x12ec) (BuildId: 7d4e3cdb325094a7e6e382fe29edbbd3eec60736)
+
+SUMMARY: AddressSanitizer: 10 byte(s) leaked in 1 allocation(s).
+Exit code: 1
+=== Close session ===
+=================================================================
+==4535==ERROR: AddressSanitizer: heap-use-after-free on address 0x502000000050 at pc 0xf91af65069d8 bp 0xffffd3e6b6f0 sp 0xffffd3e6aea8
+READ of size 2 at 0x502000000050 thread T0
+    #0 0xf91af65069d4 in printf_common ../../../../src/libsanitizer/sanitizer_common/sanitizer_common_interceptors_format.inc:563
+    #1 0xf91af6529e00 in vprintf ../../../../src/libsanitizer/sanitizer_common/sanitizer_common_interceptors.inc:1644
+    #2 0xf91af652b9b8 in printf ../../../../src/libsanitizer/sanitizer_common/sanitizer_common_interceptors.inc:1702
+    #3 0xc85112731b24 in close_session src/session_log.c:51
+    #4 0xc85112732530 in main src/session_log.c:112
+    #5 0xf91af62d84c0 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:58
+    #6 0xf91af62d8594 in __libc_start_main_impl ../csu/libc-start.c:360
+    #7 0xc851127312ec in _start (/home/cray/lab8-vuln-analysis/build/session_log_asan+0x12ec) (BuildId: 7d4e3cdb325094a7e6e382fe29edbbd3eec60736)
+
+0x502000000050 is located 0 bytes inside of 12-byte region [0x502000000050,0x50200000005c)
+freed by thread T0 here:
+    #0 0xf91af65561b4 in free ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:52
+    #1 0xc85112731a88 in close_session src/session_log.c:50
+    #2 0xc85112732530 in main src/session_log.c:112
+    #3 0xf91af62d84c0 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:58
+    #4 0xf91af62d8594 in __libc_start_main_impl ../csu/libc-start.c:360
+    #5 0xc851127312ec in _start (/home/cray/lab8-vuln-analysis/build/session_log_asan+0x12ec) (BuildId: 7d4e3cdb325094a7e6e382fe29edbbd3eec60736)
+
+previously allocated by thread T0 here:
+    #0 0xf91af65576d0 in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:69
+    #1 0xc85112731cd8 in make_session src/session_log.c:68
+    #2 0xc851127321b8 in main src/session_log.c:95
+    #3 0xf91af62d84c0 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:58
+    #4 0xf91af62d8594 in __libc_start_main_impl ../csu/libc-start.c:360
+    #5 0xc851127312ec in _start (/home/cray/lab8-vuln-analysis/build/session_log_asan+0x12ec) (BuildId: 7d4e3cdb325094a7e6e382fe29edbbd3eec60736)
+
+SUMMARY: AddressSanitizer: heap-use-after-free ../../../../src/libsanitizer/sanitizer_common/sanitizer_common_interceptors_format.inc:563 in printf_common
+Shadow bytes around the buggy address:
+  0x501ffffffd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x501ffffffe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x501ffffffe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x501fffffff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x501fffffff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x502000000000: fa fa 00 02 fa fa 00 05 fa fa[fd]fd fa fa 00 07
+  0x502000000080: fa fa 00 01 fa fa 00 04 fa fa fa fa fa fa fa fa
+  0x502000000100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x502000000180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x502000000200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x502000000280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==4535==ABORTING
+Exit code: 1
+=== Boundary note ===
+=================================================================
+==4536==ERROR: AddressSanitizer: stack-buffer-overflow on address 0xf3f9732000b8 at pc 0xf3f9755fb354 bp 0xfffff3f01b40 sp 0xfffff3f01320
+WRITE of size 25 at 0xf3f9732000b8 thread T0
+    #0 0xf3f9755fb350 in strcpy ../../../../src/libsanitizer/asan/asan_interceptors.cpp:563
+    #1 0xb5a728681670 in add_note_record src/session_log.c:25
+    #2 0xb5a7286823f0 in main src/session_log.c:108
+    #3 0xf3f9753c84c0 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:58
+    #4 0xf3f9753c8594 in __libc_start_main_impl ../csu/libc-start.c:360
+    #5 0xb5a7286812ec in _start (/home/cray/lab8-vuln-analysis/build/session_log_asan+0x12ec) (BuildId: 7d4e3cdb325094a7e6e382fe29edbbd3eec60736)
+
+Address 0xf3f9732000b8 is located in stack of thread T0 at offset 56 in frame
+    #0 0xb5a7286815c8 in add_note_record src/session_log.c:23
+
+  This frame has 1 object(s):
+    [32, 56) 'note_buf' (line 24) <== Memory access at offset 56 overflows this variable
+HINT: this may be a false positive if your program uses some custom stack unwind mechanism, swapcontext or vfork
+      (longjmp and C++ exceptions *are* supported)
+SUMMARY: AddressSanitizer: stack-buffer-overflow ../../../../src/libsanitizer/asan/asan_interceptors.cpp:563 in strcpy
+Shadow bytes around the buggy address:
+  0xf3f9731ffe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0xf3f9731ffe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0xf3f9731fff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0xf3f9731fff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0xf3f973200000: f1 f1 f1 f1 00 00 00 f3 f3 f3 f3 f3 00 00 00 00
+=>0xf3f973200080: f1 f1 f1 f1 00 00 00[f3]f3 f3 f3 f3 00 00 00 00
+  0xf3f973200100: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0xf3f973200180: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0xf3f973200200: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0xf3f973200280: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0xf3f973200300: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==4536==ABORTING
+Exit code: 1
